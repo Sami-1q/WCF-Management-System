@@ -1,0 +1,70 @@
+services:
+  database:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: wcf
+      POSTGRES_USER: wcf
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Copy .env.example to .env and set POSTGRES_PASSWORD}
+    volumes:
+      # PostgreSQL 18 stores versioned clusters below /var/lib/postgresql.
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U wcf -d wcf"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+    restart: unless-stopped
+
+  api:
+    build:
+      context: .
+      dockerfile: server/Wcf.Api/Dockerfile
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
+      ConnectionStrings__Default: Host=database;Port=5432;Database=wcf;Username=wcf;Password=${POSTGRES_PASSWORD:?Copy .env.example to .env and set POSTGRES_PASSWORD}
+      FileStorage__RootPath: /data/uploads
+      DataProtection__KeyPath: /data/keys
+      Seed__DemoPassword: ${SEED_DEMO_PASSWORD:-}
+      Seed__DemoUsers: ${SEED_DEMO_USERS:-true}
+      Seed__DisableDemoUsers: ${SEED_DISABLE_DEMO_USERS:-false}
+      Authentication__EntraOnlyEmployees: ${ENTRA_ONLY_EMPLOYEES:-true}
+      Authentication__EmergencyAdminUserName: admin
+      Entra__Enabled: ${ENTRA_ENABLED:-false}
+      Entra__TenantId: ${ENTRA_TENANT_ID:-}
+      Entra__ClientId: ${ENTRA_CLIENT_ID:-}
+      Entra__ClientSecret: ${ENTRA_CLIENT_SECRET:-}
+      Entra__RequireMfaClaim: ${ENTRA_REQUIRE_MFA_CLAIM:-false}
+      PublicUrl: ${PUBLIC_URL:-http://localhost:8080}
+      Notifications__GraphEmail__Enabled: ${GRAPH_EMAIL_ENABLED:-false}
+      Notifications__GraphEmail__TenantId: ${GRAPH_EMAIL_TENANT_ID:-}
+      Notifications__GraphEmail__ClientId: ${GRAPH_EMAIL_CLIENT_ID:-}
+      Notifications__GraphEmail__ClientSecret: ${GRAPH_EMAIL_CLIENT_SECRET:-}
+      Notifications__GraphEmail__Sender: ${GRAPH_EMAIL_SENDER:-}
+      Notifications__Teams__Enabled: ${TEAMS_NOTIFICATIONS_ENABLED:-false}
+      Notifications__Teams__WebhookUrl: ${TEAMS_WEBHOOK_URL:-}
+      Notifications__ManagerDigest__Enabled: ${MANAGER_DIGEST_ENABLED:-true}
+      Notifications__ManagerDigest__Hour: ${MANAGER_DIGEST_HOUR:-8}
+      Notifications__ManagerDigest__TimeZone: ${MANAGER_DIGEST_TIME_ZONE:-Asia/Riyadh}
+      Antivirus__Enabled: ${ANTIVIRUS_ENABLED:-false}
+      Antivirus__Host: ${ANTIVIRUS_HOST:-antivirus}
+      Antivirus__Port: ${ANTIVIRUS_PORT:-3310}
+    volumes:
+      - upload_data:/data
+    depends_on:
+      database:
+        condition: service_healthy
+    restart: unless-stopped
+
+  web:
+    build:
+      context: .
+      dockerfile: client/Dockerfile
+    ports:
+      - "${WEB_BINDING:-8080:80}"
+    depends_on:
+      - api
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  upload_data:

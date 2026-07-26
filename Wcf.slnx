@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/server/">
+    <Project Path="server/Wcf.Api/Wcf.Api.csproj" />
+    <Project Path="server/Wcf.Core/Wcf.Core.csproj" />
+    <Project Path="server/Wcf.Infrastructure/Wcf.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Wcf.UnitTests/Wcf.UnitTests.csproj" />
+    <Project Path="tests/Wcf.IntegrationTests/Wcf.IntegrationTests.csproj" />
+  </Folder>
+</Solution>
+

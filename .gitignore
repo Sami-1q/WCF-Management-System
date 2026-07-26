@@ -1,0 +1,55 @@
+# Secrets and machine-specific configuration
+.env
+.env.*
+!.env.example
+!.env.production.example
+appsettings.*.local.json
+secrets.json
+*.secrets.json
+*.pfx
+*.p12
+*.pem
+*.key
+*.crt
+
+# .NET
+**/bin/
+**/obj/
+.dotnet/
+.nuget/
+*.user
+*.suo
+
+# Node, Vite, and test output
+**/node_modules/
+**/dist/
+.pnpm-store/
+coverage/
+playwright-report/
+test-results/
+
+# IDE and operating-system files
+.idea/
+.vs/
+.vscode/
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Runtime data
+storage/*
+!storage/.gitkeep
+backups/
+*.dump
+*.bak
+*.db
+*.sqlite
+*.sqlite3
+*.mdf
+*.ldf
+*.tar.gz
+
+# Logs and temporary files
+*.log
+*.tmp
+*.temp
